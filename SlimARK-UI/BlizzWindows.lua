@@ -1035,6 +1035,20 @@ local function QuestColors()
 	end
 end
 
+-- A quest line in the gossip list carries its color in the text itself: Blizzard writes it with
+-- NORMAL_QUEST_DISPLAY ("|cff000000%s|r", black for the parchment), TRIVIAL_ or IGNORED_QUEST_DISPLAY,
+-- and that code wins over SetTextColor. The black code is swapped for the light one (soft grey for a
+-- low level or ignored quest) every time Blizzard writes the title.
+local function Hex(c) return ('|cff%02x%02x%02x'):format(c[1] * 255, c[2] * 255, c[3] * 255) end
+local QUEST_LINE, QUEST_LINE_SOFT = Hex(K.TEXT), Hex(K.SOFT)
+
+local function LightQuestLine(row, _, _, isIgnored, isTrivial)
+	local text = row.GetText and row:GetText()
+	if type(text) ~= 'string' or (issecretvalue and issecretvalue(text)) then return end
+	local light, n = text:gsub('|cff000000', (isIgnored or isTrivial) and QUEST_LINE_SOFT or QUEST_LINE)
+	if n > 0 then row:SetText(light) end
+end
+
 local questHooked = false
 K.Register('gossip', nil, { 'GossipFrame', 'QuestFrame', 'ItemTextFrame' }, function(frame)
 	K.Window(frame)
@@ -1055,6 +1069,10 @@ K.Register('gossip', nil, { 'GossipFrame', 'QuestFrame', 'ItemTextFrame' }, func
 				Light(row.GreetingText)
 				local text = row.GetFontString and row:GetFontString()
 				Light(text)
+				if row.UpdateTitleForQuest then
+					hooksecurefunc(row, 'UpdateTitleForQuest', LightQuestLine)
+					LightQuestLine(row)
+				end
 			end)
 		end
 	elseif frame == _G.QuestFrame then

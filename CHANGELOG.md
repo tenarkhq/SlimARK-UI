@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.3
+
+- Quest lines in the gossip window (the list when you talk to an NPC) are light now instead of black on the dark window. Blizzard writes their color into the text for its parchment, so the SlimARK text color did not reach them. Low level and ignored quests are soft grey
+
 ## 3.2.2
 
 - Patch 12.1.7: /slimark apply works again with Details. It stopped with "Details could not be applied" and a Lua error from SlimARK-UI/Skins.lua, because under 12.1.7 the place of a Details row text reads back as a hidden value once Details has written a player name into it. The name's right edge is now added without reading the place back

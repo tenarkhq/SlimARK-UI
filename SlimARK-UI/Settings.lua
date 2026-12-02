@@ -394,6 +394,9 @@ S.moved = {
 
 -- Shown on the About page, newest first.
 S.changelog = {
+	{ version = '3.2.3', lines = {
+		'Quest lines in the gossip window are light instead of black (grey for low level and ignored quests)',
+	} },
 	{ version = '3.2.2', lines = {
 		'Patch 12.1.7: /slimark apply works again with Details (it stopped at "Details could not be applied")',
 		'No more blocked-action error when someone joins your group in combat',
