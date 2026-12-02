@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.4
+
+- Patch 12.1.7: the interrupt strips no longer raise "Kicks.lua:87: attempted to index a table that cannot be indexed with secret keys" in fights. 12.1.7 can hide the spec icon of a damage meter row; a hidden icon is no longer read, so a row is named by the class alone (two members of one class are told apart only while the icon is readable)
+- Premade groups: 12.1.7 blocks an addon from signing you up (ADDON_ACTION_BLOCKED on ApplyToGroup), and a sign-up window opened by an addon would block your own Sign Up click too. A click on a listing no longer opens and sends the sign-up; you sign up as usual, and the window comes with your spec's role ticked. The setting is now called "Tick your spec role when you sign up"
+
 ## 3.2.3
 
 - Quest lines in the gossip window (the list when you talk to an NPC) are light now instead of black on the dark window. Blizzard writes their color into the text for its parchment, so the SlimARK text color did not reach them. Low level and ignored quests are soft grey

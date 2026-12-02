@@ -81,35 +81,10 @@ ns.On('LFG_ROLE_CHECK_SHOW', function()
 	end)
 end)
 
--- Premade group: clicking on the listing applies at once, the role window
--- sends the application without confirmation. It starts from the click, so the
--- game allows this application.
-local premadeHooked = false
-local function HookPremade()
-	if premadeHooked or not ns.C.features.oneClickSignup or not LFGListApplicationDialog or not LFGListSearchEntry_OnClick then return end
-	premadeHooked = true
-
-	hooksecurefunc('LFGListSearchEntry_OnClick', function(entry, button)
-		if button == 'RightButton' then return end
-		local panel = LFGListFrame and LFGListFrame.SearchPanel
-		if not panel or panel.selectedResult ~= entry.resultID then return end
-		if panel.SignUpButton and panel.SignUpButton:IsEnabled() then
-			LFGListSearchPanel_SignUp(panel)
-		end
-	end)
-
-	LFGListApplicationDialog:HookScript('OnShow', function(dialog)
-		local signUp = dialog.SignUpButton
-		if signUp and signUp:IsEnabled() then
-			signUp:Click()
-		end
-	end)
-end
-
-ns.On('ADDON_LOADED', function(_, name)
-	if name == 'Blizzard_GroupFinder' then HookPremade() end
-end)
-ns.On('PLAYER_LOGIN', HookPremade)
+-- Premade group: until 3.2.3 a click on a listing opened the sign-up window and pressed its Sign Up
+-- button. 12.1.7 blocks that (ADDON_ACTION_BLOCKED on C_LFGList.ApplyToGroup), and a sign-up window
+-- opened by addon code would block your own click on Sign Up too (its resultID is written by tainted
+-- code). The sign-up is yours again; oneClickSignup only ticks your spec's role there (SyncLFGRoles).
 
 -- Joining a premade group: the activity (the dungeon) in large text for a few seconds, with
 -- the group's title under it as its leader wrote it. The game has no field for the key level

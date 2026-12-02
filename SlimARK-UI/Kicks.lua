@@ -232,7 +232,9 @@ end
 -- The member a meter row belongs to: the only one of that class, or the only one of that class
 -- with that spec icon. Your own row is yours. A row no member can own names nobody (false).
 local function RowOwner(row)
-	local class, icon = row.classFilename, row.specIconID
+	-- 12.1.7: the row's spec icon can be secret, and a secret key cannot index a table.
+	local class, icon = Plain(row.classFilename), Plain(row.specIconID)
+	if not class then return false end
 	if Plain(row.isLocalPlayer) == true then return playerGUID or false end
 	local only, count = nil, 0
 	for guid, member in pairs(members) do

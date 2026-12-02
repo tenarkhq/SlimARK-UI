@@ -674,6 +674,22 @@ do
 	H.fire('DAMAGE_METER_COMBAT_SESSION_UPDATED', Enum.DamageMeterType.Interrupts, 1)
 	H.check(Color(a) == ready and Color(b) == ready, 'kick strip: a row two members could own names nobody')
 
+	-- 3.2.4: 12.1.7 can hide a row's spec icon (indexing with it was an error, 102 times a fight).
+	-- Two rogues: a hidden icon cannot tell them apart, so the row names nobody.
+	world.meterRows = { { classFilename = 'ROGUE', specIconID = Secret('specicon259'), isLocalPlayer = false } }
+	local ok = pcall(H.fire, 'DAMAGE_METER_COMBAT_SESSION_UPDATED', Enum.DamageMeterType.Interrupts, 1)
+	H.check(ok and Color(a) == ready and Color(b) == ready, 'kick strip: a hidden spec icon names nobody between two rogues')
+	-- One mage: the class alone names the row, the hidden icon is not read.
+	Boot()
+	Party({ { 'MAGE', 'DAMAGER', 'G3' } })
+	local _, mage = Strip('party1')
+	H.runTimers(0)
+	world.meterRows = { { classFilename = 'MAGE', specIconID = Secret('specicon62'), isLocalPlayer = false } }
+	H.fire('DAMAGE_METER_COMBAT_SESSION_UPDATED', Enum.DamageMeterType.Interrupts, 1)
+	H.equal(Color(mage), '1,1,1', 'kick strip: the only mage\'s row is theirs with a hidden spec icon')
+	world.meterRows = { { classFilename = Secret('MAGE'), specIconID = 'specicon62', isLocalPlayer = false } }
+	H.check(pcall(H.fire, 'DAMAGE_METER_COMBAT_SESSION_UPDATED', Enum.DamageMeterType.Interrupts, 1), 'kick strip: a hidden class is skipped without an error')
+
 	-- Your own kick: your own cast, on your own frame in the healer grid.
 	Boot()
 	Party({ { 'MAGE', 'DAMAGER', 'G3' } })

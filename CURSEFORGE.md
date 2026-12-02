@@ -347,7 +347,7 @@ The game's own floating combat text uses the SlimARK font, so the numbers match 
 ## Group Finder
 
 - Role checks are accepted automatically with your current spec's role
-- One click on a premade group listing signs you up with your spec's role, with no extra confirmation window
+- The sign-up window of a premade group comes with your spec's role ticked, so Sign Up is the only click left
 - When you join a group, the dungeon shows in large text for a few seconds, with the group's title under it. The game gives addons no key level, so the level is there when the leader wrote it in the title
 
 # Interface

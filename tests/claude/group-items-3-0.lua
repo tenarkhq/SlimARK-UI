@@ -464,12 +464,12 @@ do
 end
 
 do
-	-- Quality.lua's one-click sign-up still works with the premade hooks in place.
+	-- 3.2.4: Quality.lua no longer signs up by itself (12.1.7 blocks ApplyToGroup from addon code).
 	BootFinder(nil, { quality = true })
 	Result(5, 3000, { Member('TANK', 'WARRIOR') })
 	local entry = Entry(5)
 	LFGListSearchEntry_OnClick(entry, 'LeftButton')
-	H.equal(world.signups, 1, '25 one-click sign-up still signs up')
+	H.equal(world.signups, 0, '25 a click on a listing leaves the sign-up to you')
 	LFGListSearchEntry_Update(entry)
 	H.check(Score(entry) ~= nil, '25 and the row still gets its score')
 end
