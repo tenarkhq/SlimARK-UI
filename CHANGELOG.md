@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.2
+
+- Patch 12.1.7: /slimark apply works again with Details. It stopped with "Details could not be applied" and a Lua error from SlimARK-UI/Skins.lua, because under 12.1.7 the place of a Details row text reads back as a hidden value once Details has written a player name into it. The name's right edge is now added without reading the place back
+- No more "SlimARK-UI tried to call the protected function" error when someone joins your group in combat. A group frame made in combat registers its mouse buttons when the fight ends; until then a left click targets, and the right click menu comes after the fight
+
 ## 3.2.1
 
 - Patch 12.1.7: auto accept takes group invites from friends, guild members and Battle.net friends again. 12.1.7 added a value to the invite event, so SlimARK read the wrong value as the inviter and left every invite to you

@@ -772,6 +772,26 @@ local function WatchRaidSort(header)
 	QueueSort()
 end
 
+-- RegisterForClicks is blocked in combat. A group frame the secure header makes in combat (someone joins
+-- mid-fight) gets its clicks when the fight ends; until then it answers the left click (target) only.
+local clicksPending, clicksListening = {}, false
+local function RegisterClicks(frame)
+	if not InCombatLockdown() then
+		frame:RegisterForClicks('AnyUp')
+		return
+	end
+	if not clicksListening then
+		clicksListening = true
+		ns.On('PLAYER_REGEN_ENABLED', function()
+			for pending in pairs(clicksPending) do
+				clicksPending[pending] = nil
+				pending:RegisterForClicks('AnyUp')
+			end
+		end)
+	end
+	clicksPending[frame] = true
+end
+
 local function Style(self, unit)
 	local parentName = self:GetParent() and self:GetParent():GetName()
 	-- 58: an arena enemy has the boss frame's look and place.
@@ -782,7 +802,7 @@ local function Style(self, unit)
 	local o = C.units[kind]
 	if not o then return end
 
-	self:RegisterForClicks('AnyUp')
+	RegisterClicks(self)
 	-- The Blizzard tooltip reads the .unit field, oUF keeps the unit in the __unit field.
 	self:HookScript('OnEnter', function(frame)
 		if not frame.__unit then return end

@@ -341,6 +341,17 @@ do
 	H.combat = false
 	H.fire('PLAYER_REGEN_ENABLED')
 	H.equal(frame:GetAttribute('shift-type1'), 'focus', 'quick focus: it is set when combat ends')
+
+	-- 3.2.2: RegisterForClicks is blocked in combat (ADDON_ACTION_BLOCKED when someone joins mid-fight).
+	frame = Player('PALADIN')
+	H.equal(#H.calls(frame, 'RegisterForClicks'), 1, 'clicks: out of combat they are registered at once')
+	frame = Player('PALADIN', nil, true)
+	H.equal(#H.calls(frame, 'RegisterForClicks'), 0, 'clicks: nothing is registered in combat')
+	H.combat = false
+	H.fire('PLAYER_REGEN_ENABLED')
+	H.equal(H.lastCall(frame, 'RegisterForClicks')[1], 'AnyUp', 'clicks: registered when combat ends')
+	H.fire('PLAYER_REGEN_ENABLED')
+	H.equal(#H.calls(frame, 'RegisterForClicks'), 1, 'clicks: only once')
 end
 
 H.done()

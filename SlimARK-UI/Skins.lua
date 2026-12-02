@@ -18,17 +18,16 @@ local function FitName(row)
 	if not row or not row.statusbar or nameRoom <= 0 then return end
 	for _, key in ipairs({ 'lineText1', 'lineText11' }) do
 		local text = row[key]
+		-- 12.1.7: once Details writes a hidden name into the text, its anchor reads back as secret values,
+		-- and passing them on to SetPoint is an error. Details places a row text by one point, so the
+		-- right edge is added beside it without reading anything back (SetPoint('RIGHT') replaces only
+		-- the RIGHT point, so a second call does not stack).
 		if text then
-			local point, relativeTo, relativePoint, x, y = text:GetPoint(1)
-			if point then
-				text:ClearAllPoints()
-				text:SetPoint(point, relativeTo, relativePoint, x, y)
-				text:SetPoint('RIGHT', row.statusbar, 'RIGHT', -nameRoom, 0)
-				text:SetJustifyH('LEFT')
-				text:SetWordWrap(false)
-				text:SetNonSpaceWrap(false)
-				text:SetMaxLines(1)
-			end
+			text:SetPoint('RIGHT', row.statusbar, 'RIGHT', -nameRoom, 0)
+			text:SetJustifyH('LEFT')
+			text:SetWordWrap(false)
+			text:SetNonSpaceWrap(false)
+			text:SetMaxLines(1)
 		end
 	end
 end
