@@ -394,6 +394,9 @@ S.moved = {
 
 -- Shown on the About page, newest first.
 S.changelog = {
+	{ version = '3.2.1', lines = {
+		'Patch 12.1.7: auto accept takes group invites from friends, guild members and Battle.net friends again',
+	} },
 	{ version = '3.2.0', lines = {
 		'General > Size: UI size from 70 to 150%, and a button back to the Edit Mode layout you used before',
 		'Blizzard\'s XP bar is hidden with the top bar XP line, or placed above the action bars without it',

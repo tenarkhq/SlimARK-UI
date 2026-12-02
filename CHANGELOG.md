@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Patch 12.1.7: auto accept takes group invites from friends, guild members and Battle.net friends again. 12.1.7 added a value to the invite event, so SlimARK read the wrong value as the inviter and left every invite to you
+
 ## 3.2.0
 
 Size:

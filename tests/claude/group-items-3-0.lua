@@ -578,35 +578,42 @@ do
 	world.guild['Player-2'] = true
 	world.bnet['Player-3'] = {}
 	world.friends['Player-S'] = true
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-9', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-9', false)
 	H.equal(#world.accepts, 0, '28 an invite from a stranger is left alone')
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-1', false)
 	H.equal(#world.accepts, 1, '28 a friend\'s invite is accepted')
 	H.equal(world.hidden.PARTY_INVITE, nil, '28 the pop-up stays until the group is joined (it would decline)')
 	H.fire('GROUP_ROSTER_UPDATE')
 	H.equal(world.hidden.PARTY_INVITE, 1, '28 then it goes')
-	H.fire('PARTY_INVITE_REQUEST', 'Lumi', false, false, false, true, false, 'Player-2', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Lumi', false, false, false, true, false, false, 'Player-2', false)
 	H.equal(#world.accepts, 2, '28 a guild member\'s invite is accepted')
-	H.fire('PARTY_INVITE_REQUEST', 'Thundra', false, false, false, true, false, 'Player-3', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Thundra', false, false, false, true, false, false, 'Player-3', false)
 	H.equal(#world.accepts, 3, '28 a Battle.net friend\'s invite is accepted')
+	-- 12.1.7: isCrossShard (6th) sits before allowMultipleRoles; a cross-shard friend is still a friend.
+	world.inGroup = true
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, true, true, 'Player-1', false)
+	world.inGroup = false
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, true, true, 'Player-1', false)
+	H.equal(#world.accepts, 4, '28 12.1.7 payload: the GUID is read from the 8th value')
+	world.accepts[4] = nil
 
 	-- Left to you: in combat, already in a group, a queue would be lost, a quest session, a secret GUID.
 	H.combat = true
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-1', false)
 	H.combat = false
 	world.inGroup = true
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-1', false)
 	world.inGroup, world.removesQueue = false, true
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-1', false)
 	world.removesQueue = false
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, 'Player-1', true)
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, Secret('Player-S'), false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, 'Player-1', true)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, false, true, false, false, Secret('Player-S'), false)
 	H.equal(#world.accepts, 3, '28 combat, a group, a queue, a quest session or a secret GUID: left to you')
 
 	-- A queued group asks for a role: the spec's role when they take it.
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', true, true, false, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', true, true, false, true, false, false, 'Player-1', false)
 	H.equal(#world.accepts, 3, '28 a role invite without your role is left to you')
-	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, true, true, false, 'Player-1', false)
+	H.fire('PARTY_INVITE_REQUEST', 'Brakk', false, false, true, true, false, false, 'Player-1', false)
 	local last = world.accepts[#world.accepts]
 	H.check(#world.accepts == 4 and last[1] == false and last[2] == false and last[3] == true, '28 a role invite is accepted as damage')
 end

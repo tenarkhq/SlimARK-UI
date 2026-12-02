@@ -48,7 +48,9 @@ local function HidePopupWhenJoined()
 	watcher:RegisterEvent('GROUP_ROSTER_UPDATE')
 end
 
-local function OnInvite(_, name, tank, healer, damage, _, _, guid, questSession)
+-- 12.1.7 payload: name, isTank, isHealer, isDamage, isNativeRealm, isCrossShard, allowMultipleRoles,
+-- inviterGUID, questSessionActive (isCrossShard is new in 12.1.7 and moved the last two one place on).
+local function OnInvite(_, name, tank, healer, damage, _, _, _, guid, questSession)
 	if InCombatLockdown() or IsInGroup() then return end
 	if issecretvalue(questSession) or questSession == true then return end
 	if WillAcceptInviteRemoveQueues and WillAcceptInviteRemoveQueues() then return end
