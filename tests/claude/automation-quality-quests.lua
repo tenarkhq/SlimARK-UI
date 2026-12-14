@@ -87,6 +87,40 @@ do
 end
 
 ------------------------------------------------------------------------
+-- 3.2.5: the premade sign-up window gets the spec's role each time it opens.
+------------------------------------------------------------------------
+do
+	-- The roles drifted after the login sync (a box ticked by hand, another spec's role).
+	local applied, clicked = 0, 0
+	_G.LFGListApplicationDialog_Show = function() end
+	_G.C_LFGList = { ApplyToGroup = function() applied = applied + 1 end }
+	local ns = Boot({ autoRoleCheck = false, oneClickSignup = true })
+	ns.SpecInfo = function() return 70, 'DAMAGER' end
+	world.setRoles = 0
+	local dialog = H.NewFrame('Frame', 'LFGListApplicationDialog', UIParent)
+	dialog.SignUpButton = H.NewFrame('Button', nil, dialog)
+	dialog.SignUpButton.Click = function() clicked = clicked + 1 end
+	LFGListApplicationDialog_Show(dialog, 5)
+	H.equal(world.setRoles, 1, 'sign-up window: opening it sets the roles')
+	H.check(world.roles[2] == false and world.roles[3] == false and world.roles[4] == true,
+		'sign-up window: a Retribution paladin signs up as damage')
+	H.equal(world.roles[1], false, 'sign-up window: the leader flag stays as it was')
+	H.check(applied == 0 and clicked == 0, 'sign-up window: the sign-up itself is left to you')
+	-- In combat the roles cannot change: left alone.
+	H.combat = true
+	LFGListApplicationDialog_Show(dialog, 6)
+	H.equal(world.setRoles, 1, 'sign-up window: in combat the roles are left alone')
+	H.combat = false
+
+	-- With the setting off the window is left alone.
+	_G.LFGListApplicationDialog_Show = function() end
+	Boot({ autoRoleCheck = true, oneClickSignup = false })
+	world.setRoles = 0
+	LFGListApplicationDialog_Show(dialog, 7)
+	H.equal(world.setRoles, 0, 'sign-up window: setting off, the roles are not touched')
+end
+
+------------------------------------------------------------------------
 -- F16: a grey quest whose details open directly is not accepted.
 ------------------------------------------------------------------------
 do

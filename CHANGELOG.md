@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.5
+
+- Premade groups: the sign-up window ticks your spec's role every time it opens. 3.2.4 set the role only at login and on a spec change, so a role ticked by hand, a queue with other roles or a spec not known yet at login left the wrong boxes ticked. SlimARK sets the role when the window opens and Blizzard ticks the boxes itself, so Sign Up stays your own click
+
 ## 3.2.4
 
 - Patch 12.1.7: the interrupt strips no longer raise "Kicks.lua:87: attempted to index a table that cannot be indexed with secret keys" in fights. 12.1.7 can hide the spec icon of a damage meter row; a hidden icon is no longer read, so a row is named by the class alone (two members of one class are told apart only while the icon is readable)

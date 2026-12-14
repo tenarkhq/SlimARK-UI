@@ -62,6 +62,23 @@ ns.On('PLAYER_SPECIALIZATION_CHANGED', function(_, unit)
 	if unit == 'player' then SyncLFGRoles() end
 end)
 
+-- 3.2.5: the premade sign-up window ticks the stored Group Finder roles, and those drift after the
+-- login sync (no spec known yet at login, a box ticked by hand, a queue with other roles). They are
+-- set again each time the window opens; Blizzard's own LFG_ROLE_UPDATE handler ticks the boxes. Nothing
+-- on the window itself is touched, so your Sign Up click stays Blizzard's own.
+local signUpHooked = false
+local function HookSignUpDialog()
+	if signUpHooked or not LFGListApplicationDialog_Show then return end
+	signUpHooked = true
+	hooksecurefunc('LFGListApplicationDialog_Show', function()
+		if ns.C.features.oneClickSignup then SyncLFGRoles() end
+	end)
+end
+ns.On('ADDON_LOADED', function(_, name)
+	if name == 'Blizzard_GroupFinder' then HookSignUpDialog() end
+end)
+ns.On('PLAYER_LOGIN', HookSignUpDialog)
+
 -- Role check: accepts on its own with the role by spec.
 ns.On('LFG_ROLE_CHECK_SHOW', function()
 	if not ns.C.features.autoRoleCheck then return end

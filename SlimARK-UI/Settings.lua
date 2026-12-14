@@ -394,6 +394,9 @@ S.moved = {
 
 -- Shown on the About page, newest first.
 S.changelog = {
+	{ version = '3.2.5', lines = {
+		'Premade groups: the sign-up window ticks your spec role every time it opens',
+	} },
 	{ version = '3.2.4', lines = {
 		'Patch 12.1.7: no more Kicks.lua error in fights (the meter can hide a spec icon now)',
 		'Premade groups: 12.1.7 blocks signing up for you, so Sign Up is your click again; your spec role stays ticked',
