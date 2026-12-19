@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.6
+
+- Premade groups: one click on a listing signs you up with your spec's role again, and the sign-up window confirms itself. 3.2.4 took this out because patch 12.1.7 blocked it, but that was the wrong conclusion: the game still allows it while the click is unused, and selecting the listing now uses the click up. SlimARK signs up before the listing is selected. The setting is called "Sign up with one click" again
+
 ## 3.2.5
 
 - Premade groups: the sign-up window ticks your spec's role every time it opens. 3.2.4 set the role only at login and on a spec change, so a role ticked by hand, a queue with other roles or a spec not known yet at login left the wrong boxes ticked. SlimARK sets the role when the window opens and Blizzard ticks the boxes itself, so Sign Up stays your own click

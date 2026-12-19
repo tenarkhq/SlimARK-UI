@@ -299,7 +299,8 @@ local function BootFinder(features, opts)
 		_G.SetLFGRoles = function() end
 		_G.LFGListApplicationDialog = H.NewFrame('Frame', 'LFGListApplicationDialog', UIParent)
 		_G.LFGListSearchEntry_OnClick = function(entry) LFGListFrame.SearchPanel.selectedResult = entry.resultID end
-		_G.LFGListSearchPanel_SignUp = function() world.signups = world.signups + 1 end
+		_G.LFGListSearchPanelUtil_CanSelectResult = function() return true end
+		_G.LFGListApplicationDialog_Show = function() world.signups = world.signups + 1 end
 		LFGListFrame.SearchPanel.SignUpButton = H.NewFrame('Button', nil, LFGListFrame.SearchPanel)
 		LFGListFrame.SearchPanel.SignUpButton.IsEnabled = function() return true end
 	end
@@ -464,12 +465,13 @@ do
 end
 
 do
-	-- 3.2.4: Quality.lua no longer signs up by itself (12.1.7 blocks ApplyToGroup from addon code).
+	-- Quality.lua's one-click sign-up (3.2.6: in PreClick) works beside the premade hooks.
 	BootFinder(nil, { quality = true })
 	Result(5, 3000, { Member('TANK', 'WARRIOR') })
 	local entry = Entry(5)
-	LFGListSearchEntry_OnClick(entry, 'LeftButton')
-	H.equal(world.signups, 0, '25 a click on a listing leaves the sign-up to you')
+	LFGListSearchEntry_Update(entry)
+	entry:GetScript('PreClick')(entry, 'LeftButton')
+	H.equal(world.signups, 1, '25 one-click sign-up still signs up')
 	LFGListSearchEntry_Update(entry)
 	H.check(Score(entry) ~= nil, '25 and the row still gets its score')
 end

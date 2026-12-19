@@ -54,7 +54,8 @@ local function SyncLFGRoles()
 	if InCombatLockdown() then return end
 	local tank, healer, dps = MyRoles()
 	if not (tank or healer or dps) then return end
-	local leader = GetLFGRoles()
+	local leader, hasTank, hasHealer, hasDps = GetLFGRoles()
+	if hasTank == tank and hasHealer == healer and hasDps == dps then return end
 	SetLFGRoles(leader, tank, healer, dps)
 end
 ns.On('PLAYER_LOGIN', SyncLFGRoles)
@@ -62,22 +63,52 @@ ns.On('PLAYER_SPECIALIZATION_CHANGED', function(_, unit)
 	if unit == 'player' then SyncLFGRoles() end
 end)
 
--- 3.2.5: the premade sign-up window ticks the stored Group Finder roles, and those drift after the
--- login sync (no spec known yet at login, a box ticked by hand, a queue with other roles). They are
--- set again each time the window opens; Blizzard's own LFG_ROLE_UPDATE handler ticks the boxes. Nothing
--- on the window itself is touched, so your Sign Up click stays Blizzard's own.
-local signUpHooked = false
-local function HookSignUpDialog()
-	if signUpHooked or not LFGListApplicationDialog_Show then return end
-	signUpHooked = true
-	hooksecurefunc('LFGListApplicationDialog_Show', function()
-		if ns.C.features.oneClickSignup then SyncLFGRoles() end
+-- Premade group: a click on a listing signs you up at once with the spec role. Since 12.1.7 the game
+-- takes the sign-up only while the click is still unused, and selecting a listing refreshes the list,
+-- which uses it up (ADDON_ACTION_BLOCKED on ApplyToGroup in 3.2.3). So this runs in PreClick, before
+-- Blizzard selects the listing, and opens the sign-up window for that listing directly.
+local function CanSignUp(resultID)
+	if ns.GroupFinderRestricted and ns.GroupFinderRestricted() then return false end
+	local panel = LFGListFrame and LFGListFrame.SearchPanel
+	local signUp = panel and panel.SignUpButton
+	if not signUp or not LFGListSearchPanelUtil_CanSelectResult(resultID) then return false end
+	-- With nothing selected yet the button is off for that reason alone, and its tooltip says so.
+	-- Any other reason (too many applications, not the leader, queued) stays a no.
+	return signUp:IsEnabled() or (not panel.selectedResult and signUp.tooltip == LFG_LIST_SELECT_A_SEARCH_RESULT)
+end
+
+local function OnListingPreClick(entry, button)
+	if button ~= 'LeftButton' or not ns.C.features.oneClickSignup then return end
+	if not entry.resultID or not CanSignUp(entry.resultID) then return end
+	LFGListApplicationDialog_Show(LFGListApplicationDialog, entry.resultID)
+end
+
+-- The window ticks the stored roles, and those drift after the login sync (a box ticked by hand, a
+-- queue with other roles), so they are set and ticked again before its Sign Up is pressed.
+local function OnSignUpWindow(dialog)
+	if not ns.C.features.oneClickSignup or (ns.GroupFinderRestricted and ns.GroupFinderRestricted()) then return end
+	SyncLFGRoles()
+	LFGListApplicationDialog_UpdateRoles(dialog)
+	local signUp = dialog.SignUpButton
+	if signUp and signUp:IsEnabled() then signUp:Click() end
+end
+
+local premadeHooked = false
+local function HookPremade()
+	if premadeHooked or not ns.C.features.oneClickSignup or not LFGListApplicationDialog or not LFGListSearchEntry_Update then return end
+	premadeHooked = true
+	local listings = {}
+	hooksecurefunc('LFGListSearchEntry_Update', function(entry)
+		if listings[entry] then return end
+		listings[entry] = true
+		entry:HookScript('PreClick', OnListingPreClick)
 	end)
+	LFGListApplicationDialog:HookScript('OnShow', OnSignUpWindow)
 end
 ns.On('ADDON_LOADED', function(_, name)
-	if name == 'Blizzard_GroupFinder' then HookSignUpDialog() end
+	if name == 'Blizzard_GroupFinder' then HookPremade() end
 end)
-ns.On('PLAYER_LOGIN', HookSignUpDialog)
+ns.On('PLAYER_LOGIN', HookPremade)
 
 -- Role check: accepts on its own with the role by spec.
 ns.On('LFG_ROLE_CHECK_SHOW', function()
@@ -97,11 +128,6 @@ ns.On('LFG_ROLE_CHECK_SHOW', function()
 		end
 	end)
 end)
-
--- Premade group: until 3.2.3 a click on a listing opened the sign-up window and pressed its Sign Up
--- button. 12.1.7 blocks that (ADDON_ACTION_BLOCKED on C_LFGList.ApplyToGroup), and a sign-up window
--- opened by addon code would block your own click on Sign Up too (its resultID is written by tainted
--- code). The sign-up is yours again; oneClickSignup only ticks your spec's role there (SyncLFGRoles).
 
 -- Joining a premade group: the activity (the dungeon) in large text for a few seconds, with
 -- the group's title under it as its leader wrote it. The game has no field for the key level

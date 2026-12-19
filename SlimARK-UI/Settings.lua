@@ -331,7 +331,7 @@ S.groups = {
 				{ name = 'Keystone tooltip', rows = { T('Season best and this week\'s affixes', 'features.keystoneSeason'),
 					T('Party keys (from addons that share them)', 'features.partyKeys') } } } },
 		{ id = 'groupfinder', name = 'Group Finder',
-			secs = { { name = 'Group Finder', rows = { T('Accept role checks with spec role', 'features.autoRoleCheck'), T('Tick your spec role when you sign up', 'features.oneClickSignup'),
+			secs = { { name = 'Group Finder', rows = { T('Accept role checks with spec role', 'features.autoRoleCheck'), T('Sign up with one click', 'features.oneClickSignup'),
 					T('Show the dungeon in large text when you join a group', 'features.joinedText'),
 					-- 3.0 (3): the teleport button under that text.
 					T('Teleport button under it when you know the dungeon\'s teleport', 'features.joinTeleport') } },
@@ -394,6 +394,9 @@ S.moved = {
 
 -- Shown on the About page, newest first.
 S.changelog = {
+	{ version = '3.2.6', lines = {
+		'Premade groups: one click on a listing signs you up with your spec role again, with no window to confirm',
+	} },
 	{ version = '3.2.5', lines = {
 		'Premade groups: the sign-up window ticks your spec role every time it opens',
 	} },

@@ -87,37 +87,105 @@ do
 end
 
 ------------------------------------------------------------------------
--- 3.2.5: the premade sign-up window gets the spec's role each time it opens.
+-- 3.2.6: a click on a premade listing signs up with the spec's role. 12.1.7 takes the sign-up only
+-- while the click is unused, and refreshing the list (a selection does that) uses it up.
 ------------------------------------------------------------------------
 do
-	-- The roles drifted after the login sync (a box ticked by hand, another spec's role).
-	local applied, clicked = 0, 0
-	_G.LFGListApplicationDialog_Show = function() end
-	_G.C_LFGList = { ApplyToGroup = function() applied = applied + 1 end }
-	local ns = Boot({ autoRoleCheck = false, oneClickSignup = true })
-	ns.SpecInfo = function() return 70, 'DAMAGER' end
-	world.setRoles = 0
-	local dialog = H.NewFrame('Frame', 'LFGListApplicationDialog', UIParent)
-	dialog.SignUpButton = H.NewFrame('Button', nil, dialog)
-	dialog.SignUpButton.Click = function() clicked = clicked + 1 end
-	LFGListApplicationDialog_Show(dialog, 5)
-	H.equal(world.setRoles, 1, 'sign-up window: opening it sets the roles')
-	H.check(world.roles[2] == false and world.roles[3] == false and world.roles[4] == true,
-		'sign-up window: a Retribution paladin signs up as damage')
-	H.equal(world.roles[1], false, 'sign-up window: the leader flag stays as it was')
-	H.check(applied == 0 and clicked == 0, 'sign-up window: the sign-up itself is left to you')
-	-- In combat the roles cannot change: left alone.
-	H.combat = true
-	LFGListApplicationDialog_Show(dialog, 6)
-	H.equal(world.setRoles, 1, 'sign-up window: in combat the roles are left alone')
-	H.combat = false
+	local hardware, applied, blocked, status, dialog, panel
+	local function Finder(features)
+		hardware, applied, blocked, status = false, {}, 0, {}
+		_G.LFG_LIST_SELECT_A_SEARCH_RESULT = 'select one'
+		panel = H.NewFrame('Frame', nil, UIParent)
+		panel.SignUpButton = H.NewFrame('Button', nil, panel)
+		panel.SignUpButton.IsEnabled = function() return panel.selectedResult ~= nil and not panel.full end
+		panel.SignUpButton.tooltip = 'select one'
+		_G.LFGListFrame = { SearchPanel = panel }
+		_G.LFGListSearchEntry_Update = function() end
+		_G.LFGListSearchPanelUtil_CanSelectResult = function(id) return not status[id] end
+		_G.LFGListSearchEntry_OnClick = function(entry)
+			if LFGListSearchPanelUtil_CanSelectResult(entry.resultID) then
+				panel.selectedResult = entry.resultID
+				hardware = false
+			end
+		end
+		dialog = H.NewFrame('Frame', 'LFGListApplicationDialog', UIParent)
+		dialog:Hide()
+		dialog.SignUpButton = H.NewFrame('Button', nil, dialog)
+		dialog.SignUpButton.IsEnabled = function() return true end
+		dialog.SignUpButton.Click = function()
+			if hardware then
+				hardware = false
+				status[dialog.resultID] = 'applied'
+				applied[#applied + 1] = dialog.resultID .. ':' .. dialog.ticked
+			else
+				blocked = blocked + 1
+			end
+			dialog:Hide()
+		end
+		_G.LFGListApplicationDialog_UpdateRoles = function(d)
+			local r = world.roles
+			d.ticked = (r[2] and 'T' or '') .. (r[3] and 'H' or '') .. (r[4] and 'D' or '')
+		end
+		_G.LFGListApplicationDialog_Show = function(d, id)
+			d.resultID = id
+			LFGListApplicationDialog_UpdateRoles(d)
+			d:Show()
+			local onShow = d:GetScript('OnShow')
+			if onShow then onShow(d) end
+		end
+		local ns = Boot(features)
+		ns.SpecInfo = function() return 70, 'DAMAGER' end
+		-- The stored roles drifted after the login sync.
+		world.roles = { false, true, false, false }
+		_G.GetLFGRoles = function() return unpack(world.roles, 1, 4) end
+		return ns
+	end
+	local function Listing(id)
+		local entry = H.NewFrame('Button', nil, panel)
+		entry.resultID = id
+		LFGListSearchEntry_Update(entry)
+		LFGListSearchEntry_Update(entry)
+		return entry
+	end
+	local function Click(entry, button)
+		hardware = true
+		local pre = entry:GetScript('PreClick')
+		if pre then pre(entry, button or 'LeftButton') end
+		if button ~= 'RightButton' then LFGListSearchEntry_OnClick(entry) end
+		hardware = false
+	end
 
-	-- With the setting off the window is left alone.
-	_G.LFGListApplicationDialog_Show = function() end
-	Boot({ autoRoleCheck = true, oneClickSignup = false })
-	world.setRoles = 0
-	LFGListApplicationDialog_Show(dialog, 7)
-	H.equal(world.setRoles, 0, 'sign-up window: setting off, the roles are not touched')
+	local ns = Finder({ autoRoleCheck = false, oneClickSignup = true })
+	local first = Listing(5)
+	Click(first, 'RightButton')
+	H.equal(#applied, 0, 'premade: a right click does not sign up')
+	Click(first)
+	H.equal(table.concat(applied, ','), '5:D', 'premade: the first click signs up once, as damage')
+	H.equal(world.roles[1], false, 'premade: the leader flag stays as it was')
+	Click(first)
+	H.equal(#applied, 1, 'premade: a listing you applied to is not applied to again')
+	panel.selectedResult = 5
+	Click(Listing(6))
+	H.equal(applied[2], '6:D', 'premade: another listing signs up with one selected before')
+	H.equal(blocked, 0, 'premade: nothing was blocked')
+	panel.full = true
+	Click(Listing(7))
+	H.equal(#applied, 2, 'premade: no sign-up while Blizzard\'s own button is off')
+	panel.full = nil
+	ns.GroupFinderRestricted = function() return true end
+	Click(Listing(8))
+	H.equal(#applied, 2, 'premade: nothing in a running key')
+
+	-- Blizzard's own Sign Up button under the list: the window is confirmed too.
+	Finder({ autoRoleCheck = false, oneClickSignup = true })
+	hardware = true
+	LFGListApplicationDialog_Show(dialog, 9)
+	H.equal(table.concat(applied, ','), '9:D', 'premade: the window opened by Blizzard\'s button is confirmed with the spec role')
+
+	Finder({ autoRoleCheck = true, oneClickSignup = false })
+	Click(Listing(5))
+	LFGListApplicationDialog_Show(dialog, 5)
+	H.check(#applied == 0 and blocked == 0 and dialog:IsShown(), 'premade: setting off, the window is left to you')
 end
 
 ------------------------------------------------------------------------
