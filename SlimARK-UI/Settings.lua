@@ -229,7 +229,12 @@ S.groups = {
 				-- 3.0: the run summary (6) with its loot (9).
 				{ name = 'Run summary', rows = { T('Run summary window at the end of a key', 'features.runSummary'),
 					T('Loot in the run summary', 'features.runLoot'),
+					T('Avoidable damage and what killed whom', 'features.runDeaths'),
 					Btn('Show the last runs', function() if ns.ShowRunHistory then ns.ShowRunHistory() end end) } },
+				-- 3.3
+				{ name = 'Loot wishlist', desc = 'Click the star of an item in the Adventure Guide to put it on this character\'s list. The star then shows on loot rolls, in the Great Vault and in the run summary. /slimark wishlist opens the list too.',
+					rows = { T('Loot wishlist', 'features.wishlist'),
+					Btn('Open the wishlist', function() if ns.ToggleWishlist then ns.ToggleWishlist() end end) } },
 			} },
 	} },
 	{ name = 'Interface', pages = {
@@ -329,7 +334,8 @@ S.groups = {
 						T('Answer !keys in party and guild chat', 'features.answerKeys') } },
 				-- 3.0: the top bar's keystone tooltip, season table and affixes (8) and the party's keys (10).
 				{ name = 'Keystone tooltip', rows = { T('Season best and this week\'s affixes', 'features.keystoneSeason'),
-					T('Party keys (from addons that share them)', 'features.partyKeys') } } } },
+					T('Party keys (from addons that share them)', 'features.partyKeys'),
+					T('Mark the party keys above your best', 'features.partyKeysMark') } } } },
 		{ id = 'groupfinder', name = 'Group Finder',
 			secs = { { name = 'Group Finder', rows = { T('Accept role checks with spec role', 'features.autoRoleCheck'), T('Sign up with one click', 'features.oneClickSignup'),
 					T('Show the dungeon in large text when you join a group', 'features.joinedText'),
@@ -394,6 +400,12 @@ S.moved = {
 
 -- Shown on the About page, newest first.
 S.changelog = {
+	{ version = '3.3.0', lines = {
+		'Loot wishlist: click the star of an item in the Adventure Guide; /slimark wishlist opens the list, counted by dungeon',
+		'A wished item is marked on loot rolls, in the Great Vault and in the run summary',
+		'Run summary: avoidable damage of each member, and every death with what caused it',
+		'Keystone tooltip: party keys above your own best are marked',
+	} },
 	{ version = '3.2.6', lines = {
 		'Premade groups: one click on a listing signs you up with your spec role again, with no window to confirm',
 	} },

@@ -460,10 +460,11 @@ local function BootSummary(features, flavor)
 	return ns
 end
 
-local function Meter(damage, healing, kicks, deaths)
+local function Meter(damage, healing, kicks, deaths, avoidable)
 	local t = Enum.DamageMeterType
 	world.meter = {
 		[t.DamageDone] = damage, [t.HealingDone] = healing, [t.Interrupts] = kicks, [t.Deaths] = deaths,
+		[t.AvoidableDamageTaken] = avoidable or {},
 	}
 end
 
@@ -513,8 +514,8 @@ do
 	H.equal(aril.cols[2]:GetText(), '18.20M', 'summary: healing')
 	H.equal(aril.cols[3]:GetText(), '14', 'summary: kicks')
 	H.equal(brakk.name:GetText(), 'Brakk', 'summary: names without the realm')
-	H.equal(brakk.cols[4]:GetText(), '1', 'summary: deaths in the run, not before it')
-	H.equal(aril.cols[4]:GetText(), '1', 'summary: deaths of the other member')
+	H.equal(brakk.cols[5]:GetText(), '1', 'summary: deaths in the run, not before it')
+	H.equal(aril.cols[5]:GetText(), '1', 'summary: deaths of the other member')
 
 	-- Loot after the end, until leaving the dungeon.
 	H.fire('ENCOUNTER_LOOT_RECEIVED', 1, 1, '|cffa335ee|Hitem:1::|h[Voidscarred Greaves]|h|r', 1, 'Brakk-OtherRealm', 'WARRIOR')
@@ -636,6 +637,7 @@ local function BootKeys(features)
 		GetOwnedKeystoneChallengeMapID = function() return 585 end,
 		GetOwnedKeystoneLevel = function() return 12 end,
 		GetSeasonBestForMap = function(id)
+			if id == 560 then return world.best560 end
 			if id == 585 then return { level = 14 } end
 			if id == 503 then return nil, { level = 13 } end
 		end,
@@ -705,7 +707,7 @@ do
 		'party keys: the party is asked')
 	H.fire('CHAT_MSG_ADDON', 'LibKS', '13,503,2900', 'PARTY', 'Brakk-OtherRealm')
 	local tips = Tip(ns)
-	H.equal(Line(tips, 'Brakk'), 'Ara-Kara, City of Echoes +13', 'party keys: an answer shows the member\'s key')
+	H.equal(Line(tips, 'Brakk'), 'Ara-Kara, City of Echoes +13 |A:bags-greenarrow:12:12|a |cff7ddc8anot timed yet|r', 'party keys: an answer shows the member\'s key')
 	H.equal(Line(tips, 'Lumi'), 'no data', 'party keys: "no data" without an answer')
 	H.equal(#world.sent, 1, 'party keys: the tooltip does not ask again right away')
 	H.fire('CHAT_MSG_ADDON', 'LibKS', '0,0,1500', 'PARTY', 'Lumi')
@@ -717,7 +719,7 @@ do
 	H.fire('GROUP_ROSTER_UPDATE')
 	H.equal(#world.sent, 1, 'party keys: nothing is sent in a running key')
 	H.fire('CHAT_MSG_ADDON', 'LibKS', '15,585,3000', 'PARTY', 'Brakk-OtherRealm')
-	H.equal(Line(Tip(ns), 'Brakk'), 'Ara-Kara, City of Echoes +13', 'party keys: not refreshed in a running key')
+	H.equal(Line(Tip(ns), 'Brakk'), 'Ara-Kara, City of Echoes +13 |A:bags-greenarrow:12:12|a |cff7ddc8anot timed yet|r', 'party keys: not refreshed in a running key')
 	world.active = false
 	world.encounter = true
 	H.fire('GROUP_ROSTER_UPDATE')
@@ -825,6 +827,57 @@ do
 	seg:GetScript('OnEnter')(seg)
 	H.equal(world.tips[1], 'old', 'tooltip: not shown while the teleport list is open')
 	H.noErrors()
+end
+
+-- 3.3: party keys beside your own best in time.
+do
+	local ns = BootKeys()
+	H.fire('CHAT_MSG_ADDON', 'LibKS', '15,585,2900', 'PARTY', 'Brakk-OtherRealm')
+	H.equal(Line(Tip(ns), 'Brakk'), 'Voidscar Arena +15 |A:bags-greenarrow:12:12|a |cff7ddc8ayou +14|r', 'key marks: a key above your best is green')
+	H.fire('CHAT_MSG_ADDON', 'LibKS', '14,585,2900', 'PARTY', 'Brakk-OtherRealm')
+	H.equal(Line(Tip(ns), 'Brakk'), 'Voidscar Arena +14  |cff9a9ca5you +14|r', 'key marks: the same level is grey')
+	ns.C.features.partyKeysMark = false
+	H.equal(Line(Tip(ns), 'Brakk'), 'Voidscar Arena +14', 'key marks off: the key alone')
+	H.noErrors()
+end
+
+-- 3.3: avoidable damage and the deaths in the run summary.
+do
+	local recaps = {
+		[9] = { { event = 'SPELL_DAMAGE', spellName = 'Void Nova', sourceName = 'Ritualist', avoidable = true }, { event = 'SPELL_DAMAGE', spellName = 'Earlier' } },
+		[11] = { { event = 'SWING_DAMAGE', sourceName = 'Kaal' } },
+		[12] = { { event = 'ENVIRONMENTAL_DAMAGE', environmentalType = 'Falling', hideCaster = true } },
+	}
+	ACTION_SWING, ACTION_ENVIRONMENTAL_DAMAGE_FALLING = 'Melee', 'Falling'
+	local function Boot(features)
+		C_DeathRecap = { GetRecapEvents = function(id) return recaps[id] or {} end }
+		local ns = BootSummary(features)
+		PlayKey(function()
+			Meter({ { sourceGUID = 'G1', totalAmount = 5000 } }, {}, {},
+				{ { sourceGUID = 'G1', deathRecapID = 13 }, { sourceGUID = 'G1', deathRecapID = 12 }, { sourceGUID = 'G2', deathRecapID = 11 },
+					{ sourceGUID = 'G2', deathRecapID = 9 }, { sourceGUID = 'G2', deathRecapID = 4 }, { sourceGUID = 'PET', deathRecapID = 10 } },
+				world.noAvoidable and {} or { { sourceGUID = 'G1', totalAmount = 2100 }, { sourceGUID = 'G2', totalAmount = 11600 } })
+		end)
+		H.combat = false
+		H.fire('PLAYER_REGEN_ENABLED')
+		H.runTimers(1)
+		return ns, SlimARK_RunSummary
+	end
+	local ns, w = Boot()
+	H.equal(w.members[1].cols[4]:GetText(), '2100', 'avoidable: a column per member')
+	H.equal(H.lastCall(w.members[2].cols[4], 'SetTextColor')[2], 0.54, 'avoidable: the most is red')
+	local list = ns.CharDB.runs[1].deathList
+	H.equal(#list, 4, 'deaths: the ones of this run, without the earlier one and the pet')
+	H.check(list[1].who == 'Brakk' and list[1].what == 'Void Nova' and list[1].by == 'Ritualist' and list[1].avoidable == true, 'deaths: spell, caster and avoidable')
+	H.check(list[2].what == 'Melee' and list[2].by == 'Kaal' and not list[2].avoidable, 'deaths: a melee hit')
+	H.check(list[3].what == 'Falling' and list[3].by == nil, 'deaths: the environment')
+	H.equal(w.deaths[4].what:GetText(), 'no details', 'deaths: a recap without events')
+	H.check(w.deaths[1].note:GetText() == 'avoidable' and not w.deaths[5].who:IsShown(), 'deaths: shown in order')
+	H.noErrors()
+	ns, w = Boot({ runDeaths = false })
+	H.check(ns.CharDB.runs[1].deathList == nil and w.members[1].cols[4]:GetText() == '' and not w.deathHead:IsShown(), 'deaths off: no list and no column')
+	H.noErrors()
+	C_DeathRecap = nil
 end
 
 H.done()

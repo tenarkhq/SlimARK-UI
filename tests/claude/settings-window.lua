@@ -459,7 +459,7 @@ local OLD_PATHS = {
 	'features.autoRoleCheck', 'features.oneClickSignup', 'features.joinedText', 'features.joinTeleport',
 	'features.premadeInfo', 'features.premadeFilter', 'features.applications', 'features.inviteSound',
 	'features.acceptInvites', 'features.acceptSummons', 'features.acceptRes',
-	'features.autoKeystone', 'features.announceKey', 'features.answerKeys', 'features.keystoneSeason', 'features.partyKeys',
+	'features.autoKeystone', 'features.announceKey', 'features.answerKeys', 'features.keystoneSeason', 'features.partyKeys', 'features.partyKeysMark',
 	'features.autoCombatLog', 'features.quickFocus', 'quickFocus.modifier', 'features.easyDelete', 'features.errorFilter',
 	'features.skipCinematics', 'features.skipMovies',
 	'features.shotKey', 'features.shotKill', 'features.shotAchievement', 'features.mapCoords', 'features.rareAlert',

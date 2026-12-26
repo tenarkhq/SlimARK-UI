@@ -449,6 +449,7 @@ ns.On('PLAYER_LOGIN', function()
 end)
 
 -- /slimark opens the settings panel, /slimark apply writes every position and skin,
+-- /slimark wishlist opens the loot wishlist,
 -- /slimark test [party|raid|raid40|mplus|healer|dps|off] switches the test mode.
 SLASH_SLIMARK1 = '/slimark'
 SlashCmdList.SLIMARK = function(msg)
@@ -462,6 +463,8 @@ SlashCmdList.SLIMARK = function(msg)
 		else
 			ns.SetTestMode(TEST[arg] or ((ns.TestMode.mode == 'off') and 'party' or 'off'))
 		end
+	elseif cmd == 'wishlist' and ns.ToggleWishlist then
+		ns.ToggleWishlist()
 	elseif ns.OpenSettings then
 		ns.OpenSettings()
 	end

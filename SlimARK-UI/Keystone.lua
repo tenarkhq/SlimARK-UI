@@ -291,6 +291,16 @@ local function OnAddonMessage(_, prefix, text, channel, sender)
 	Redraw()
 end
 
+-- 3.3: a party key beside your own best in time in that dungeon this season: green when the key is
+-- higher (or you have not timed the dungeon yet), grey when it is not.
+local function AgainstMine(key)
+	local mine = C_MythicPlus.GetSeasonBestForMap(key.map)
+	local level = mine and mine.level
+	if not Readable(level) or not level then return ' |A:bags-greenarrow:12:12|a |cff7ddc8anot timed yet|r' end
+	if key.level > level then return (' |A:bags-greenarrow:12:12|a |cff7ddc8ayou +%d|r'):format(level) end
+	return ('  |cff9a9ca5you +%d|r'):format(level)
+end
+
 local function PartyLines(tip)
 	if not InParty() then return end
 	if GetTime() - lastRequest > STALE then Request() end
@@ -304,6 +314,7 @@ local function PartyLines(tip)
 			local text, gray = 'no data', true
 			if key and key.level > 0 then
 				text, gray = (C_ChallengeMode.GetMapUIInfo(key.map) or '?') .. ' +' .. key.level, false
+				if C.features.partyKeysMark then text = text .. AgainstMine(key) end
 			elseif key then
 				text = 'no key'
 			end

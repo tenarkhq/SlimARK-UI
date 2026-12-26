@@ -28,6 +28,7 @@ Every part below has its own switch in `/slimark`. A part that is switched off d
 
 - **Run summary** at the end of a key: time against the limit, time in combat and its share of the run, deaths, score change, and damage, healing, interrupts and deaths for each member, with the loot of the run marked when it is an upgrade for you. The last 20 runs open from the Mythic+ page
 - **Mythic+ panel:** time in combat with its share of the run, battle res charges and the next one, Bloodlust ready or Sated, your best time per boss for that dungeon and key level, and the current pull as a lighter part of the forces bar
+- **New in 3.3:** the run summary also shows the avoidable damage each member took, and every death of the run with the spell that caused it
 - **Keystone tooltip:** your best level and score in every dungeon of the season, this week's affixes and the keys of your party (when their addon shares it: SlimARK, BigWigs, Details! and others do)
 - **Teleport button** when you join a premade group, if you know the dungeon's teleport
 - In raid boss fights the battle res and Bloodlust row sits above the boss frames
@@ -73,6 +74,14 @@ Every element has its own switch. Of the new ones Alts, the addon CPU and the XP
 
 ![Macros, game settings, profiles, quiet mode, rare alert, AFK screen and arena frames](https://raw.githubusercontent.com/tenarkhq/SlimARK-UI/f51537f066546a7e4a5338275e1383e7c224e0ad/assets/feature-3-0-system.png)
 
+## Loot wishlist
+
+New in 3.3. Every item in the Adventure Guide's loot list has a star: click it to put the item on this character's wishlist.
+
+- `/slimark wishlist` opens the list: the dungeons of the season with the number of items you want from each, and the items with their slot, boss and the item level you wear there
+- A wished item carries the star on its loot roll, in the Great Vault and in the loot of the run summary
+- Once you have the item at a higher item level than when you put it on the list, it counts as yours
+
 ## Quick start
 
 1. Install the addon. The download contains two folders, `SlimARK-UI` and `!SlimARK_Media`. Both are needed: the media folder loads first, so Details!, BigWigs and Chattynator can use the SlimARK font and texture from the start. The same download works in Retail and in WoW Forever.
@@ -85,6 +94,7 @@ Every element has its own switch. Of the new ones Alts, the addon CPU and the XP
 | --- | --- |
 | `/slimark` | Opens the settings panel |
 | `/slimark apply` | Sets every position and skin, then reloads the UI |
+| `/slimark wishlist` | Opens or closes the loot wishlist |
 | `/slimark test` | Test mode on or off: `party`, `raid`, `raid40`, `mplus`, `healer`, `dps`, `off` |
 | `/rl` | Reloads the UI |
 

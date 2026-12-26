@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.0
+
+- Loot wishlist: every item in the Adventure Guide's loot list has a star. A click puts the item on this character's wishlist, another click takes it off. `/slimark wishlist` (or the button on the Mythic+ page, or a right click on a star) opens the list: the dungeons of the season with the number of items you want from each, and the items with their slot, boss and the item level you wear there
+- A wished item gets the star on its loot roll, in the Great Vault and in the loot of the run summary. Once you have it at a higher item level than when you put it on the list, it counts as yours and is no longer marked
+- Run summary: a new column with the avoidable damage each member took (the most in red), and the deaths of the run in order with the spell, who cast it and whether it was avoidable. The data is the game's own damage meter and death recap; a dash stands where the game has no avoidable damage data
+- Keystone tooltip: a party key above your own best in time in that dungeon this season gets a green arrow, with your level beside it
+- Each of these has its own switch in `/slimark`
+
 ## 3.2.6
 
 - Premade groups: one click on a listing signs you up with your spec's role again, and the sign-up window confirms itself. 3.2.4 took this out because patch 12.1.7 blocked it, but that was the wrong conclusion: the game still allows it while the click is unused, and selecting the listing now uses the click up. SlimARK signs up before the listing is selected. The setting is called "Sign up with one click" again

@@ -44,6 +44,7 @@ GAME_FOLDER = {'standard': 'Standard', 'camelot': 'Camelot'}
 
 ALLOWED = {
     'ShowChallengesKeystoneFrame': 'Keystone.lua calls it only after "if ShowChallengesKeystoneFrame" (WoW Forever has no Mythic+ UI)',
+    'EncounterJournal_OpenJournal': 'Wishlist.lua calls it only when it exists, and is off in WoW Forever',
     'DoReadyCheck': 'MarkerBar.lua falls back to it only without C_PartyInfo.DoReadyCheck',
     'ConfirmReadyCheck': 'ReadyCheck.lua falls back to it only without C_PartyInfo.ConfirmReadyCheck',
     'SendChatMessage': 'Keystone.lua falls back to it only without C_ChatInfo.SendChatMessage',
